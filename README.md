@@ -24,7 +24,9 @@ Nota: di hos HTTPS, pelayar menyekat strim yang hanya ada dalam `http://`. Aplik
 Uji di komputer: `npm run serve` dan buka http://localhost:8080
 
 ## Cara 2: APK Android
-**Automatik (tanpa pasang apa-apa):** tolak folder ini ke repositori GitHub. Aliran kerja `.github/workflows/android.yml` akan membina `app-debug.apk` — muat turun dari tab *Actions* → *Artifacts*, kemudian pasang di telefon.
+**Muat turun terus:** https://github.com/azrenomar91-sketch/radio-my-sg/releases/latest/download/radio-my-sg.apk
+
+Setiap kali kod ditolak, aliran kerja `.github/workflows/android.yml` membina APK baru dan menerbitkannya di halaman *Releases*.
 
 **Manual (Android Studio):**
 ```
