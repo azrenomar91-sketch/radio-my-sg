@@ -125,8 +125,10 @@ function loadHls(){
   });
 }
 
-async function play(s){
+async function play(s, isRetry){
   stopUsage();
+  if (!isRetry){ tries = 0; clearTimeout(retryT); }
+  wantPlay = true;
   current = s;
   $("#player").hidden = false;
   $("#pName").textContent = s.name;
@@ -134,7 +136,7 @@ async function play(s){
   $("#pFav").textContent = favs[s.id] ? "★" : "☆";
   $("#pFav").classList.toggle("fav", !!favs[s.id]);
   document.querySelectorAll(".st").forEach(b => b.classList.toggle("on", b.dataset.id === s.id));
-  setState("load", "Menyambung…");
+  if (!isRetry) setState("load", "Menyambung…");
   if (hls){ hls.destroy(); hls = null; }
   try{
     await resolve(s);
@@ -149,7 +151,10 @@ async function play(s){
     await audio.play();
     pingClick(s);
   }catch(e){
-    if (current === s) setState("", e.name === "NotAllowedError" ? "Tekan main untuk mula" : "Gagal: stesen mungkin tidak bersiaran. Cuba yang lain.");
+    if (current !== s) return;
+    if (e.name === "NotAllowedError"){ wantPlay = false; setState("", "Tekan main untuk mula"); }
+    else if (isRetry || (s.url && navigator.onLine === false)) retry();
+    else { wantPlay = false; setState("", "Gagal: stesen mungkin tidak bersiaran. Cuba yang lain."); msState("paused"); }
   }
   mediaSession(s);
 }
@@ -158,14 +163,29 @@ function pingClick(s){ if (s.id && !s.id.includes(":")) api(`/json/url/${s.id}`)
 
 function toggle(){
   if (!current) return;
-  if (audio.paused){ current.url && !audio.src ? play(current) : audio.play().catch(()=>play(current)); }
-  else audio.pause();
+  if (audio.paused || !wantPlay){ wantPlay = true; current.url && audio.src ? audio.play().catch(()=>play(current)) : play(current); }
+  else pause();
 }
 
-audio.addEventListener("playing", () => { setState("play", current?.br ? `Langsung · ${current.br} kbps · ~${Math.round(current.br*450/1024)} MB/jam` : "Langsung"); startUsage(); });
+// Sambung semula automatik jika talian terputus (penting semasa main di latar belakang)
+let wantPlay = false, tries = 0, retryT = 0;
+function retry(){
+  if (!wantPlay || !current) return;
+  if (tries >= 6){ wantPlay = false; setState("", "Talian terputus. Tekan main untuk cuba lagi."); msState("paused"); return; }
+  clearTimeout(retryT);
+  const wait = Math.min(2000 * 2 ** tries++, 30000);
+  setState("load", `Menyambung semula… (${tries})`);
+  retryT = setTimeout(() => wantPlay && play(current, true), wait);
+}
+function pause(){ wantPlay = false; clearTimeout(retryT); audio.pause(); msState("paused"); }
+
+audio.addEventListener("playing", () => { tries = 0; setState("play", current?.br ? `Langsung · ${current.br} kbps · ~${Math.round(current.br*450/1024)} MB/jam` : "Langsung"); startUsage(); msState("playing"); });
 audio.addEventListener("waiting", () => setState("load", "Menampan…"));
-audio.addEventListener("pause", () => { if (!audio.error) setState("", "Dijeda"); stopUsage(); });
-audio.addEventListener("error", () => { if (current && !hls) setState("", "Gagal memainkan strim ini. Cuba stesen lain."); stopUsage(); });
+audio.addEventListener("pause", () => { if (!wantPlay) setState("", "Dijeda"); stopUsage(); });
+audio.addEventListener("error", () => { stopUsage(); if (wantPlay && current?.url) retry(); else if (current && !hls) setState("", "Gagal memainkan strim ini. Cuba stesen lain."); });
+audio.addEventListener("ended", () => { stopUsage(); retry(); });
+audio.addEventListener("stalled", () => { if (wantPlay) setTimeout(() => { if (wantPlay && audio.readyState < 3) retry(); }, 8000); });
+addEventListener("online", () => { if (wantPlay && audio.paused) { tries = 0; play(current, true); } });
 
 // Anggaran penggunaan data
 function startUsage(){ if (!playStart) playStart = Date.now(); }
@@ -178,15 +198,29 @@ function usageText(){
   return `Anggaran data digunakan: ${((usedKbits+live)/8/1024).toFixed(1)} MB (bergantung pada bitrate stesen; 64 kbps ≈ 29 MB/jam, 128 kbps ≈ 58 MB/jam).`;
 }
 
+// Media Session: di APK guna plugin asli (foreground service = main di latar belakang + notifikasi),
+// di pelayar guna Media Session Web API.
+const MS = (() => {
+  const C = window.Capacitor;
+  if (C?.isNativePlatform?.()) return C.registerPlugin ? C.registerPlugin("MediaSession") : C.Plugins?.MediaSession;
+  if (!("mediaSession" in navigator)) return null;
+  const m = navigator.mediaSession;
+  return {
+    setMetadata: o => { m.metadata = new MediaMetadata(o); },
+    setPlaybackState: o => { m.playbackState = o.playbackState; },
+    setActionHandler: (o, h) => m.setActionHandler(o.action, h)
+  };
+})();
+const msCall = (fn, ...a) => { try{ const r = MS?.[fn]?.(...a); r?.catch?.(()=>{}); }catch{} };
+function msState(st){ msCall("setPlaybackState", { playbackState: st }); }
 function mediaSession(s){
-  if (!("mediaSession" in navigator)) return;
-  navigator.mediaSession.metadata = new MediaMetadata({ title: s.name, artist: s.cc === "MY" ? "Radio Malaysia" : "Radio Singapura",
-    artwork: s.logo ? [{ src: s.logo, sizes: "512x512" }] : [{ src: "icons/icon-512.png", sizes: "512x512", type: "image/png" }] });
-  navigator.mediaSession.setActionHandler("play", () => audio.play());
-  navigator.mediaSession.setActionHandler("pause", () => audio.pause());
-  const step = d => { const l = visibleList(); const i = l.findIndex(x => x.id === current.id); if (l.length) play(l[(i+d+l.length)%l.length]); };
-  try{ navigator.mediaSession.setActionHandler("nexttrack", () => step(1)); navigator.mediaSession.setActionHandler("previoustrack", () => step(-1)); }catch{}
+  const art = s.logo && /^https:/i.test(s.logo) ? [{ src: s.logo, sizes: "512x512" }]
+    : window.Capacitor?.isNativePlatform?.() ? [] : [{ src: new URL("icons/icon-512.png", location.href).href, sizes: "512x512", type: "image/png" }];
+  msCall("setMetadata", { title: s.name, artist: s.cc === "MY" ? "Radio Malaysia" : "Radio Singapura", album: "Radio MY & SG", artwork: art });
 }
+const step = d => { if (!current) return; const l = visibleList(); const i = l.findIndex(x => x.id === current.id); if (l.length) play(l[(i+d+l.length)%l.length]); };
+[["play", () => current && (wantPlay = true, audio.play().catch(() => play(current)))], ["pause", pause], ["stop", pause],
+ ["nexttrack", () => step(1)], ["previoustrack", () => step(-1)]].forEach(([action, h]) => msCall("setActionHandler", { action }, h));
 function visibleList(){ return [...document.querySelectorAll(".st")].map(b => index.get(b.dataset.id)).filter(Boolean); }
 
 // ---------- Acara ----------
@@ -209,7 +243,7 @@ audio.volume = store.get("vol", 1); $("#vol").value = audio.volume;
 $("#sleep").onchange = e => {
   clearInterval(sleepTimer); const m = +e.target.value;
   sleepAt = m ? Date.now() + m*6e4 : 0;
-  if (m) sleepTimer = setInterval(() => { if (Date.now() >= sleepAt){ audio.pause(); clearInterval(sleepTimer); sleepAt = 0; $("#sleep").value = "0"; } showSleep(); }, 1000);
+  if (m) sleepTimer = setInterval(() => { if (Date.now() >= sleepAt){ pause(); clearInterval(sleepTimer); sleepAt = 0; $("#sleep").value = "0"; } showSleep(); }, 1000);
   showSleep();
 };
 function showSleep(){ $("#sleepLeft").textContent = sleepAt ? `Radio akan berhenti dalam ${Math.ceil((sleepAt-Date.now())/6e4)} minit.` : ""; }

@@ -8,7 +8,9 @@ Aplikasi mudah alih untuk mendengar **semua stesen radio Malaysia dan Singapura*
 - **Semua stesen**: senarai penuh dari direktori terbuka [radio-browser.info](https://www.radio-browser.info), dikemas kini automatik (disimpan 24 jam)
 - Carian, kegemaran, kelantangan, pemasa tidur
 - **Anggaran penggunaan data** (MB) dan bitrate setiap stesen
-- Kawalan skrin kunci / notifikasi (Media Session), butang seterusnya/sebelumnya
+- **Main di latar belakang** (APK): servis foreground Android dengan notifikasi media — radio terus berbunyi walaupun skrin dikunci atau aplikasi lain dibuka
+- Kawalan skrin kunci / notifikasi / fon kepala Bluetooth: main, jeda, stesen seterusnya/sebelumnya
+- **Sambung semula automatik** jika talian data terputus (contohnya semasa bergerak)
 - Sokong strim MP3/AAC dan HLS (.m3u8)
 - Tambah URL strim sendiri
 - Boleh dipasang ke skrin utama (PWA) dan dibina sebagai APK Android
