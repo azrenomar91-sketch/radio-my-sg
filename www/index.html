@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Radio MY &amp; SG</title>
+<meta name="description" content="Dengar semua stesen radio Malaysia dan Singapura secara langsung melalui data internet.">
+<meta name="theme-color" content="#0b1d3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 48 48" class="logo" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#ffcc00"/><path d="M14 30a14 14 0 0 1 20 0M10 24a20 20 0 0 1 28 0M18 35a8 8 0 0 1 12 0" stroke="#0b1d3a" stroke-width="3.2" fill="none" stroke-linecap="round"/></svg>
+    <div><h1>Radio MY &amp; SG</h1><p id="netinfo">Strim melalui data internet</p></div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="MY" aria-selected="true">Malaysia</button>
+    <button role="tab" data-tab="SG">Singapura</button>
+    <button role="tab" data-tab="FAV">Kegemaran</button>
+  </nav>
+  <div class="searchrow">
+    <input id="q" type="search" placeholder="Cari stesen, cth. Hitz, Class 95, Sinar…" autocomplete="off">
+    <select id="view" aria-label="Paparan">
+      <option value="pick">Stesen utama</option>
+      <option value="all">Semua stesen</option>
+    </select>
+  </div>
+</header>
+
+<main id="list" aria-live="polite"><p class="msg">Memuatkan stesen…</p></main>
+
+<footer class="player" id="player" hidden>
+  <div class="np">
+    <div class="art" id="pArt"></div>
+    <div class="meta"><strong id="pName">—</strong><span id="pStatus">Sedia</span></div>
+  </div>
+  <div class="ctrl">
+    <button id="pFav" class="icon" aria-label="Kegemaran">☆</button>
+    <button id="pPlay" class="play" aria-label="Main / Jeda"><span class="tri"></span></button>
+    <button id="pMore" class="icon" aria-label="Lagi">⋯</button>
+  </div>
+</footer>
+
+<dialog id="more">
+  <form method="dialog" class="sheet">
+    <h2>Tetapan</h2>
+    <label>Kelantangan <input id="vol" type="range" min="0" max="1" step="0.05" value="1"></label>
+    <label>Pemasa tidur
+      <select id="sleep"><option value="0">Mati</option><option value="15">15 minit</option><option value="30">30 minit</option><option value="60">1 jam</option><option value="90">90 minit</option></select>
+    </label>
+    <p id="usage" class="small"></p>
+    <p id="sleepLeft" class="small"></p>
+    <details>
+      <summary>Tambah stesen sendiri (URL strim)</summary>
+      <input id="cName" placeholder="Nama stesen">
+      <input id="cUrl" placeholder="https://…/stream.mp3 atau .m3u8">
+      <select id="cCc"><option value="MY">Malaysia</option><option value="SG">Singapura</option></select>
+      <button type="button" id="cAdd" class="btn">Tambah</button>
+    </details>
+    <p class="small">Senarai dan pautan strim daripada direktori terbuka <a href="https://www.radio-browser.info" target="_blank" rel="noopener">radio-browser.info</a>. Hak siaran milik stesen masing-masing.</p>
+    <button class="btn">Tutup</button>
+  </form>
+</dialog>
+
+<audio id="audio" preload="none" playsinline></audio>
+<script src="stations.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

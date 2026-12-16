@@ -1,0 +1,7 @@
+{
+  "appId": "my.radio.mysg",
+  "appName": "Radio MY SG",
+  "webDir": "www",
+  "server": { "androidScheme": "https", "cleartext": true },
+  "android": { "allowMixedContent": true, "backgroundColor": "#0b1d3a" }
+}
