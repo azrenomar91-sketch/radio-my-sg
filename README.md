@@ -47,3 +47,7 @@ APK membenarkan strim `http` (cleartext) supaya semua stesen boleh dimainkan.
 | 128 kbps | ~58 MB |
 
 Hak siaran dan logo milik stesen masing-masing.
+
+## Kalkulator (gaya iPhone)
+Folder `kalkulator/` ialah PWA berasingan: kalkulator asas & saintifik, sejarah, dan mod **Convert** untuk tukar mata wang (kadar langsung, disimpan untuk luar talian) serta unit ukuran (panjang, berat, suhu, luas, isi padu, laju, data, masa, tenaga, kuasa, tekanan, daya, sudut, bahan api).
+Buka `kalkulator/index.html` melalui hos HTTPS → **Tambah ke Skrin Utama**.
