@@ -1,0 +1,21 @@
+{
+  "name": "kalkulator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kalkulator gaya iPhone dengan penukar mata wang & unit",
+  "scripts": {
+    "serve": "npx --yes http-server www -p 8081 -c-1",
+    "android:init": "npx cap add android && node android-patch.js",
+    "android:sync": "npx cap sync android",
+    "android:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/app": "^6.0.1",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/haptics": "^6.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "appId": "my.kalkulator.ios",
+  "appName": "Kalkulator",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "backgroundColor": "#000000" }
+}

@@ -50,4 +50,5 @@ Hak siaran dan logo milik stesen masing-masing.
 
 ## Kalkulator (gaya iPhone)
 Folder `kalkulator/` ialah PWA berasingan: kalkulator asas & saintifik, sejarah, dan mod **Convert** untuk tukar mata wang (kadar langsung, disimpan untuk luar talian) serta unit ukuran (panjang, berat, suhu, luas, isi padu, laju, data, masa, tenaga, kuasa, tekanan, daya, sudut, bahan api).
-Buka `kalkulator/index.html` melalui hos HTTPS → **Tambah ke Skrin Utama**.
+**APK Android:** https://github.com/azrenomar91-sketch/radio-my-sg/releases/download/kalkulator/kalkulator.apk (dibina oleh `.github/workflows/kalkulator.yml`).
+PWA: hoskan `kalkulator/www/` melalui HTTPS → **Tambah ke Skrin Utama**.

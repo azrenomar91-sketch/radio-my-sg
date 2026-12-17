@@ -463,7 +463,8 @@ function press(k,btn){
  }
  render();
 }
-function haptic(){try{navigator.vibrate&&navigator.vibrate(6)}catch(e){}}
+const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()),PL=NATIVE&&CAP.Plugins||{};
+function haptic(){try{if(PL.Haptics){PL.Haptics.impact({style:'LIGHT'}).catch(()=>{});return}navigator.vibrate&&navigator.vibrate(6)}catch(e){}}
 pads.addEventListener('pointerdown',e=>{const b=e.target.closest('.k');if(!b)return;e.preventDefault();b.classList.add('p');haptic();press(b.dataset.k,b)});
 const unp=()=>pads.querySelectorAll('.k.p').forEach(b=>b.classList.remove('p'));
 addEventListener('pointerup',unp);addEventListener('pointercancel',unp);
@@ -574,7 +575,9 @@ function start(d){
 const H=self.claude&&self.claude.hot;
 H&&H.snapshot&&H.snapshot(()=>({tokens,entry,ev,result:Number.isFinite(result)?result:null,exprLine,lastOp}));
 H&&H.ready?H.ready(start):start(H&&H.data||{});
-try{if('serviceWorker'in navigator&&location.protocol==='https:'&&!self.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+/* Android: butang Back tutup menu/helaian dahulu, kemudian keluar aplikasi */
+try{if(PL.App)PL.App.addListener('backButton',()=>{if(openSheet||menu.classList.contains('open')){hideSheet();closeMenu()}else if(S.conv){S.conv=false;render()}else PL.App.exitApp()})}catch(e){}
+try{if(!NATIVE&&'serviceWorker'in navigator&&location.protocol==='https:'&&!self.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
 </body>
